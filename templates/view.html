@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Viewing {{ filename }}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen">
+
+    <div class="container mx-auto px-4 py-8">
+        
+        <!-- Header -->
+        <div class="flex items-center justify-between mb-8 border-b border-slate-700 pb-4">
+            <div>
+                <a href="{{ url_for('browse', req_path=back_link) }}" class="text-blue-400 hover:text-blue-300 text-sm mb-2 inline-block">&larr; Back to folder</a>
+                <h1 class="text-3xl font-bold text-white">{{ filename }}</h1>
+                <p class="text-slate-400 text-sm mt-1">Found {{ images|length }} extracted textures</p>
+            </div>
+        </div>
+
+        <!-- Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for img in images %}
+            <div class="bg-slate-800 rounded-lg shadow-lg border border-slate-700 overflow-hidden flex flex-col">
+                
+                <!-- Image Display (Checkerboard background for transparency) -->
+                <div class="flex-grow p-8 flex items-center justify-center bg-[url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAMUlEQVQ4T2NkYGAQYcAP3uCTZhw1gGGYhAGBZIA/nYDCgBDAm9BGDWAAjyQc6wcgAgA9x2Agvox93QAAAABJRU5ErkJggg==')]">
+                    <img src="data:image/png;base64,{{ img.data }}" alt="Brush Texture" class="max-h-64 object-contain drop-shadow-lg">
+                </div>
+
+                <!-- Footer / Download -->
+                <div class="bg-slate-900 p-4 border-t border-slate-700 flex justify-between items-center">
+                    <div class="text-xs text-slate-500">
+                        ID: {{ img.id }} <br>
+                        Size: {{ (img.size / 1024)|round(1) }} KB
+                    </div>
+                    <a href="data:image/png;base64,{{ img.data }}" 
+                       download="{{ filename }}_layer_{{ img.id }}.png"
+                       class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded text-sm font-bold transition flex items-center">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                        Download PNG
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if not images %}
+        <div class="text-center py-20">
+            <h3 class="text-xl text-slate-400 font-semibold">No extracted images found</h3>
+            <p class="text-slate-500">This file might not contain standard bitmap brush tips, or the format is unusual.</p>
+        </div>
+        {% endif %}
+
+    </div>
+</body>
+</html>
